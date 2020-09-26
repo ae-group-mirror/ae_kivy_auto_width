@@ -4,14 +4,6 @@ help/hints for to make unit tests for
 kivy widgets working on gitlab-CI
 would be highly appreciated.
 """
-
-
-# FIXME: at gitlab-CI already the import of ContainerChildrenAutoWidthBehavior is failing
-def test_dummy():
-    assert True
-
-
-'''
 import pytest
 from kivy.animation import Animation
 from kivy.uix.boxlayout import BoxLayout
@@ -55,17 +47,17 @@ class TestContainer:
         con = ContWithOpen()
         assert con
 
-    def test_open_without(self, capsys):
+    def test_open_without_parent_open(self, capsys):
         con = ContWithoutOpen()
         wid = Widget()
         out, err = capsys.readouterr()
         assert not out
 
-        con.open(wid)
+        con.open(wid, open_width_animation=False)
         # out, err = capsys.readouterr()
         # assert "_open_width_progress" in out
 
-    def test_open_with(self, capsys):
+    def test_open_with_parent_open(self, capsys):
         con = ContWithOpen()
         wid = Widget()
         out, err = capsys.readouterr()
@@ -98,4 +90,28 @@ class TestContainer:
         for chi in con.container.children:
             print(chi.width, chi)
         con._open_width_progress(Animation(), Widget(), 0.6)
-'''
+
+    def test_open_without_anim(self, capsys):
+        con = ContWithoutOpen()
+        wid = Widget()
+        out, err = capsys.readouterr()
+        assert not out
+
+        con.open(wid, open_width_animation=False)
+        # out, err = capsys.readouterr()
+        # assert "_open_width_progress" in out
+
+    def test_reset_detected_complete_width(self):
+        con = ContWithoutOpen()
+        con._complete_width = 333
+        con.reset_width_detection()
+        assert not con._complete_width
+
+    def test_win_width_range(self):
+        con = ContWithOpen()
+        wid = Widget()
+        con.open(wid, open_width_animation=False)
+
+        con.width = 0
+        con._on_win_width()
+        assert con.width >= con.auto_width_minimum
