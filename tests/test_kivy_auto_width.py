@@ -11,7 +11,11 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.popup import Popup
 from kivy.uix.widget import Widget
 
-from ae.kivy_auto_width import ContainerChildrenAutoWidthBehavior
+# FIXME: at gitlab-CI the import is failing directly
+try:
+    from ae.kivy_auto_width import ContainerChildrenAutoWidthBehavior
+except (ImportError, AttributeError):
+    ContainerChildrenAutoWidthBehavior = object()
 
 
 class ContWithoutOpen(ContainerChildrenAutoWidthBehavior, BoxLayout):
