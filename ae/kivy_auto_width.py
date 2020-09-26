@@ -12,7 +12,6 @@ are fully visible/displayed.
 """
 from kivy.animation import Animation                                                        # type: ignore
 from kivy.core.window import Window                                                         # type: ignore
-from kivy.metrics import sp                                                                 # type: ignore
 # pylint: disable=no-name-in-module
 from kivy.properties import NumericProperty                                                 # type: ignore # noqa: E0611
 from kivy.uix.label import Label                                                            # type: ignore
@@ -53,28 +52,28 @@ class ContainerChildrenAutoWidthBehavior:
     defaults to 0.9 seconds.
     """
 
-    auto_width_window_padding: float = NumericProperty(sp(96))
+    auto_width_window_padding: float = NumericProperty('96sp')
     """ horizontal padding between the window and the container in pixels.
 
     :attr:`auto_width_window_padding` is a :class:`~kivy.properties.NumericProperty` and
     defaults to 96sp.
     """
 
-    auto_width_minimum: float = NumericProperty(sp(369))
+    auto_width_minimum: float = NumericProperty('369sp')
     """ minimum container width in pixels (before the width animation will be stopped).
 
     :attr:`auto_width_minimum` is a :class:`~kivy.properties.NumericProperty` and
     defaults to 369sp.
     """
 
-    auto_width_child_padding: float = NumericProperty(sp(87))
+    auto_width_child_padding: float = NumericProperty('87sp')
     """ horizontal padding between child widget and child texture in pixels.
 
     :attr:`auto_width_child_padding` is a :class:`~kivy.properties.NumericProperty` and
     defaults to 87sp.
     """
 
-    auto_width_start: float = NumericProperty(sp(3))
+    auto_width_start: float = NumericProperty('3sp')
     """ container width in pixels at the start of the width animation.
 
     :attr:`auto_width_start` is a :class:`~kivy.properties.NumericProperty` and
