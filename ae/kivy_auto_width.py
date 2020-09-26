@@ -2,7 +2,7 @@
 automatic container width with opening animation for kivy apps
 ==============================================================
 
-This ae portion is providing the mixin class
+This ae portion is providing the mix-in-class
 :class:`ContainerChildrenAutoWidthBehavior`
 for to open any container widget with an increasing
 width animation and automatic detection that the
@@ -18,7 +18,7 @@ from kivy.uix.label import Label                                                
 from kivy.uix.widget import Widget                                                          # type: ignore
 
 
-__version__ = '0.1.4'
+__version__ = '0.1.5'
 
 
 class ContainerChildrenAutoWidthBehavior:
@@ -33,8 +33,10 @@ class ContainerChildrenAutoWidthBehavior:
 
     At animation start the width of this container will be set to value of the :attr:`auto_width_start`
     attribute. Then the container width increases via the running animation until, either:
+
     * the container width is greater than the value of the :attr:`auto_width_minimum` attribute
       and the textures of all children are fully visible or
+
     * the container width reaches the app window width minus the window padding specified in the
       :attr:`auto_width_window_padding` attribute.
 
