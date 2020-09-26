@@ -28,6 +28,15 @@ class ContWithOpen(ContainerChildrenAutoWidthBehavior, Popup):
         super().open(*args, **kwargs)
 
 
+def test_declaration():
+    assert ContainerChildrenAutoWidthBehavior
+
+
+SKIP_EXPRESSION = "'CI_PROJECT_ID' in os.environ"
+skip_gitlab_ci = pytest.mark.skipif(SKIP_EXPRESSION, reason="headless gitlab CI python 3.6 image lacks window system")
+
+
+@skip_gitlab_ci
 class TestContainer:
     def test_init_without(self):
         con = ContWithoutOpen()
