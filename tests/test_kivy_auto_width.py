@@ -17,6 +17,12 @@ from ae.kivy_auto_width import ContainerChildrenAutoWidthBehavior
 
 class ContWithoutOpen(ContainerChildrenAutoWidthBehavior, BoxLayout):
     """ boxlayout test - has no open method """
+    dispatch_called = False
+
+    def dispatch(self, name, *_args):
+        """ patched to test if called. """
+        if name == 'on_complete_opened':
+            self.dispatch_called = True
 
 
 class ContWithOpen(ContainerChildrenAutoWidthBehavior, Popup):
@@ -46,6 +52,12 @@ class TestContainer:
     def test_init_with(self):
         con = ContWithOpen()
         assert con
+
+    def test_on_complete_opened(self):
+        con = ContWithoutOpen()
+        assert not con.dispatch_called
+        con._on_complete_opened()
+        assert con.dispatch_called
 
     def test_open_without_parent_open(self, capsys):
         con = ContWithoutOpen()
