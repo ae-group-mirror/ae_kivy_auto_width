@@ -17,7 +17,13 @@ from ae.kivy_auto_width import ContainerChildrenAutoWidthBehavior
 
 class ContWithoutOpen(ContainerChildrenAutoWidthBehavior, BoxLayout):
     """ boxlayout test - has no open method """
+    close_called: bool = False
     dispatch_called = False
+
+    def close(self, *args, **kwargs):
+        """ overwritten for to check if called correctly """
+        self.close_called = True
+        super().close(*args, **kwargs)
 
     def dispatch(self, name, *_args):
         """ patched to test if called. """
@@ -27,11 +33,17 @@ class ContWithoutOpen(ContainerChildrenAutoWidthBehavior, BoxLayout):
 
 class ContWithOpen(ContainerChildrenAutoWidthBehavior, Popup):
     """ container with open method """
-    called: bool = False
-    
+    close_called: bool = False
+    open_called: bool = False
+
+    def close(self, *args, **kwargs):
+        """ overwritten for to check if called correctly """
+        self.close_called = True
+        super().close(*args, **kwargs)
+
     def open(self, *args, **kwargs):
         """ overwritten for to check if called correctly """
-        self.called = True
+        self.open_called = True
         super().open(*args, **kwargs)
 
 
@@ -52,6 +64,24 @@ class TestContainer:
     def test_init_with(self):
         con = ContWithOpen()
         assert con
+
+    def test_close(self):
+        con = ContWithoutOpen()
+        con.close()
+        assert con.close_called
+
+        con = ContWithOpen()
+        con.close()
+        assert con.close_called
+
+    def test_close_remove_from_parent(self):
+        parent = Widget()
+        con = ContWithoutOpen()
+        parent.add_widget(con)
+        assert con.parent and con in parent.children
+        con.close()
+        assert con.close_called
+        assert not con.parent and con not in parent.children
 
     def test_on_complete_opened(self):
         con = ContWithoutOpen()
@@ -76,7 +106,7 @@ class TestContainer:
         assert not out
 
         con.open(wid)
-        assert con.called
+        assert con.open_called
 
         # out, err = capsys.readouterr()
         # assert "_open_width_progress" in out
