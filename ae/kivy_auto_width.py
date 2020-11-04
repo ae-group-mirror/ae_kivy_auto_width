@@ -20,7 +20,7 @@ from kivy.uix.label import Label                                                
 from kivy.uix.widget import Widget                                                          # type: ignore
 
 
-__version__ = '0.1.7'
+__version__ = '0.1.8'
 
 
 class ContainerChildrenAutoWidthBehavior:
