@@ -8,11 +8,77 @@ import pytest
 from kivy.animation import Animation
 from kivy.uix.boxlayout import BoxLayout
 # from kivy.uix.dropdown import DropDown
+from kivy.uix.label import Label
 from kivy.uix.popup import Popup
 from kivy.uix.widget import Widget
 
 
-from ae.kivy_auto_width import ContainerChildrenAutoWidthBehavior
+from ae.kivy_auto_width import AutoFontSizeBehavior, ContainerChildrenAutoWidthBehavior, SimpleAutoTickerBehavior
+
+
+SKIP_EXPRESSION = "'CI_PROJECT_ID' in os.environ"
+skip_gitlab_ci = pytest.mark.skipif(SKIP_EXPRESSION, reason="headless gitlab CI python 3.6 image lacks window system")
+
+
+class AutoFontLabel(AutoFontSizeBehavior, Label):
+    """ test label """
+
+
+@skip_gitlab_ci
+class TestAutoFontSizeBehavior:
+    def test_init(self):
+        assert isinstance(AutoFontLabel(), AutoFontSizeBehavior)
+        assert isinstance(AutoFontLabel(), Label)
+
+    def test_resize(self):
+        lbl = AutoFontLabel()
+        fs = lbl.font_size
+        lbl.text = "short txt"
+        assert fs == lbl.font_size
+
+    def test__font_size_adjustable(self):
+        lbl = AutoFontLabel()
+        assert lbl._font_size_adjustable() == 1
+        lbl.text = "ver ver very very ver rry yyy loo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ong text"
+        lbl.texture_update()
+        assert lbl._font_size_adjustable() == 0
+        lbl.font_size = lbl.auto_font_max_size + 1
+        assert lbl._font_size_adjustable() == -1
+
+    def test__start_font_anim(self):
+        lbl = AutoFontLabel()
+        assert not lbl.texture_size[0]
+        lbl._start_font_anim()
+
+        lbl.text = "txt"
+        lbl.texture_update()
+        assert not lbl._font_anim_mode
+        lbl.auto_font_max_size = lbl.font_size
+        lbl._start_font_anim()
+
+        lbl.auto_font_max_size = 66
+        lbl._font_anim_mode = 1
+        lbl._start_font_anim()
+        assert lbl._font_size_anim
+
+    def test__stop_font_anim(self):
+        lbl = AutoFontLabel()
+        lbl.text = "tst"
+        lbl.texture_update()
+        lbl.auto_font_max_size = 66
+        lbl._font_anim_mode = 1
+        lbl._start_font_anim()
+        lbl._stop_font_anim()
+        assert not lbl._font_size_anim
+
+    def test__font_size_progress(self):
+        lbl = AutoFontLabel()
+        lbl._font_anim_mode = -1
+        lbl._last_font_size = 33
+        lbl.auto_font_min_size = 66
+        lbl._font_size_progress(Animation(), Widget(), 1.0)
+        assert lbl.font_size == 33
+        assert lbl._last_font_size == 66
 
 
 class ContWithoutOpen(ContainerChildrenAutoWidthBehavior, BoxLayout):
@@ -49,10 +115,6 @@ class ContWithOpen(ContainerChildrenAutoWidthBehavior, Popup):
 
 def test_declaration():
     assert ContainerChildrenAutoWidthBehavior
-
-
-SKIP_EXPRESSION = "'CI_PROJECT_ID' in os.environ"
-skip_gitlab_ci = pytest.mark.skipif(SKIP_EXPRESSION, reason="headless gitlab CI python 3.6 image lacks window system")
 
 
 @skip_gitlab_ci
@@ -157,3 +219,64 @@ class TestContainer:
         con.width = 0
         con._on_win_width()
         assert con.width >= con.auto_width_minimum
+
+
+class TickerLabel(SimpleAutoTickerBehavior, Label):
+    """ test ticker label """
+
+
+@skip_gitlab_ci
+class TestSimpleAutoTickerBehavior:
+    def test_init(self):
+        lbl = TickerLabel()
+        assert isinstance(lbl, Label)
+        assert isinstance(lbl, SimpleAutoTickerBehavior)
+
+    def test__ticker_resize(self):
+        lbl = TickerLabel()
+        lbl._ticker_resize()
+        assert not lbl._length_anim     # because no Clock
+
+    def test__start_length_anim(self):
+        lbl = TickerLabel()
+        lbl._ori_text = "txt"
+        lbl._start_length_anim()
+        assert lbl.text == "txt"
+        assert lbl._ori_text == "txt"
+        assert lbl._length_anim
+
+    def test__start_offset_anim(self):
+        lbl = TickerLabel()
+        lbl._start_offset_anim()
+        assert lbl._offset_anim
+
+    def test__stop_length_anim(self):
+        lbl = TickerLabel()
+        lbl._start_length_anim()
+        lbl._stop_length_anim()
+        assert not lbl._length_anim
+
+    def test__stop_offset_anim(self):
+        lbl = TickerLabel()
+        lbl._start_offset_anim()
+        lbl._stop_offset_anim()
+        assert not lbl._offset_anim
+
+    def test__ticker_length_progress(self):
+        lbl = TickerLabel()
+        lbl.text = "369"
+        lbl._ticker_length_progress(Animation(), Widget(), 1.0)
+        assert lbl.text == "6"
+
+        lbl.text = "txt"
+        lbl._ticker_texture_width = 333
+        lbl._start_length_anim()
+        lbl._ticker_length_progress(Animation(), Widget(), 1.0)
+        assert lbl._ticker_text_length == 3
+
+    def test__ticker_offset_progress(self):
+        lbl = TickerLabel()
+        lbl.text = "txt"
+        lbl._start_offset_anim()
+        lbl._ticker_offset_progress(Animation(), Widget(), 1.0)
+        assert lbl._offset_anim
