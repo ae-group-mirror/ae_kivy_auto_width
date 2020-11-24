@@ -1,10 +1,11 @@
 """ test ae.kivy_auto_width portion.
 
-help/hints for to make unit tests for
-kivy widgets working on gitlab-CI
+help/hints on how to make unit tests
+for kivy widgets working on gitlab-CI
 would be highly appreciated.
 """
-import pytest
+from tests.conftest import skip_gitlab_ci
+
 from kivy.animation import Animation
 from kivy.uix.boxlayout import BoxLayout
 # from kivy.uix.dropdown import DropDown
@@ -16,8 +17,10 @@ from kivy.uix.widget import Widget
 from ae.kivy_auto_width import AutoFontSizeBehavior, ContainerChildrenAutoWidthBehavior, SimpleAutoTickerBehavior
 
 
-SKIP_EXPRESSION = "'CI_PROJECT_ID' in os.environ"
-skip_gitlab_ci = pytest.mark.skipif(SKIP_EXPRESSION, reason="headless gitlab CI python 3.6 image lacks window system")
+def test_declaration():
+    assert AutoFontSizeBehavior
+    assert ContainerChildrenAutoWidthBehavior
+    assert SimpleAutoTickerBehavior
 
 
 class AutoFontLabel(AutoFontSizeBehavior, Label):
@@ -52,7 +55,7 @@ class TestAutoFontSizeBehavior:
 
         lbl.text = "txt"
         lbl.texture_update()
-        assert not lbl._font_anim_mode
+        assert lbl._font_anim_mode == 1
         lbl.auto_font_max_size = lbl.font_size
         lbl._start_font_anim()
 
@@ -111,10 +114,6 @@ class ContWithOpen(ContainerChildrenAutoWidthBehavior, Popup):
         """ overwritten for to check if called correctly """
         self.open_called = True
         super().open(*args, **kwargs)
-
-
-def test_declaration():
-    assert ContainerChildrenAutoWidthBehavior
 
 
 @skip_gitlab_ci
@@ -181,10 +180,6 @@ class TestContainer:
         con._open_width_progress(Animation(), Widget(), 0.6)
         con.width = con.auto_width_minimum + 1
 
-        with pytest.raises(AttributeError):
-            # FIXME?!?!? currently not working because no app instance exists
-            raise AttributeError
-
         con.container = Widget()
         con.width *= 3
         con._width_anim = Animation()
@@ -232,11 +227,6 @@ class TestSimpleAutoTickerBehavior:
         assert isinstance(lbl, Label)
         assert isinstance(lbl, SimpleAutoTickerBehavior)
 
-    def test__ticker_resize(self):
-        lbl = TickerLabel()
-        lbl._ticker_resize()
-        assert not lbl._length_anim     # because no Clock
-
     def test__start_length_anim(self):
         lbl = TickerLabel()
         lbl._ori_text = "txt"
@@ -266,13 +256,19 @@ class TestSimpleAutoTickerBehavior:
         lbl = TickerLabel()
         lbl.text = "369"
         lbl._ticker_length_progress(Animation(), Widget(), 1.0)
-        assert lbl.text == "6"
+        assert lbl.text == "369"
 
         lbl.text = "txt"
         lbl._ticker_texture_width = 333
         lbl._start_length_anim()
         lbl._ticker_length_progress(Animation(), Widget(), 1.0)
         assert lbl._ticker_text_length == 3
+
+        lbl.text = "ver ver very very ver rry yyy loo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ong text"
+        lbl._ticker_texture_width = 333
+        lbl._start_length_anim()
+        lbl._ticker_length_progress(Animation(), Widget(), 1.0)
+        assert lbl._ticker_text_length > 3
 
     def test__ticker_offset_progress(self):
         lbl = TickerLabel()
