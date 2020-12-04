@@ -64,6 +64,11 @@ class TestAutoFontSizeBehavior:
         lbl._start_font_anim()
         assert lbl._font_size_anim
 
+        lbl._stop_font_anim()
+        lbl._ticker_text_updating = True
+        lbl._start_font_anim()
+        assert not lbl._font_size_anim
+
     def test__stop_font_anim(self):
         lbl = AutoFontLabel()
         lbl.text = "tst"
