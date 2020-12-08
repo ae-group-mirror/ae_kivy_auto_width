@@ -269,11 +269,14 @@ class TestSimpleAutoTickerBehavior:
         lbl._ticker_length_progress(Animation(), Widget(), 1.0)
         assert lbl._ticker_text_length == 3
 
-        lbl.text = "ver ver very very ver rry yyy loo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ong text"
+        long_txt = "ver ver very very ver rry yyy loo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ong text"
+        lbl.text = long_txt
+        lbl.texture_update()
         lbl._ticker_texture_width = 333
         lbl._start_length_anim()
         lbl._ticker_length_progress(Animation(), Widget(), 1.0)
         assert lbl._ticker_text_length > 3
+        assert len(lbl.text) < len(long_txt)
 
     def test__ticker_offset_progress(self):
         lbl = TickerLabel()

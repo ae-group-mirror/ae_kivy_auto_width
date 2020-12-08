@@ -54,7 +54,7 @@ except ImportError:                                                             
     MAX_FONT_SIZE = 69
 
 
-__version__ = '0.1.12'
+__version__ = '0.1.13'
 
 
 class AutoFontSizeBehavior:
@@ -134,7 +134,6 @@ class AutoFontSizeBehavior:
             return                  # ignore when SimpleAutoTickerBehaviour is shortening text
 
         self._stop_font_anim()      # stop just running animation (obsoleted by this new text/size change)
-        self.texture_update()
         if not self.texture_size[0]:
             return
 
@@ -151,6 +150,7 @@ class AutoFontSizeBehavior:
         if self._font_size_anim:
             self._font_size_anim.stop(self)
             self._font_size_anim = None
+        self.texture_update()
         self._font_anim_mode = 0
 
     def _font_size_progress(self, _anim: Animation, _self: Widget, _progress: float):
@@ -159,6 +159,7 @@ class AutoFontSizeBehavior:
             self._stop_font_anim()
             if self._last_font_size and not self.auto_font_min_size <= self.font_size <= self.auto_font_max_size:
                 self.font_size = self._last_font_size   # correct to last value of out of allowed min/max range
+                self.texture_update()
         self._last_font_size = min(max(self.auto_font_min_size, self.font_size), self.auto_font_max_size)
 
 
@@ -438,7 +439,6 @@ class SimpleAutoTickerBehavior:
         self._ticker_text_offset = 0
 
     def _ticker_length_progress(self, _anim: Animation, _self: Widget, _progress: float):
-        self.texture_update()
         if self.texture_size[0] < self._ticker_texture_width:
             self._ticker_text_length = len(self.text)
             self._ticker_text_offset = round(self._ticker_max_offset() / 2)
@@ -466,6 +466,7 @@ class SimpleAutoTickerBehavior:
     def _ticker_text_update(self, text: str):
         self._ticker_text_updating = True
         self.text = text
+        self.texture_update()
         self._ticker_text_updating = False
 
 
