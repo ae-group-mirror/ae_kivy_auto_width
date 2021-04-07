@@ -283,4 +283,4 @@ class TestSimpleAutoTickerBehavior:
         lbl.text = "txt"
         lbl._start_offset_anim()
         lbl._ticker_offset_progress(Animation(), Widget(), 1.0)
-        assert lbl._offset_anim
+        assert not lbl._offset_anim     # anim starting delayed, and not starting if lbl is not visible (under root win)

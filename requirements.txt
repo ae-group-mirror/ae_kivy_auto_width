@@ -1,1 +1,2 @@
 kivy
+#ae_gui_app     # optinally providing minimum and maximum font sizes
