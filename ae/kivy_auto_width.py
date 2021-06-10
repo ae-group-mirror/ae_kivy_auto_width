@@ -56,7 +56,7 @@ except ImportError:                                                             
     MAX_FONT_SIZE = 99
 
 
-__version__ = '0.1.16'
+__version__ = '0.2.16'
 
 
 class AutoFontSizeBehavior:
