@@ -95,7 +95,7 @@ class ContWithoutOpen(ContainerChildrenAutoWidthBehavior, BoxLayout):
     dispatch_called = False
 
     def close(self, *args, **kwargs):
-        """ overwritten for to check if called correctly """
+        """ overwritten to check if called correctly """
         self.close_called = True
         super().close(*args, **kwargs)
 
@@ -111,12 +111,12 @@ class ContWithOpen(ContainerChildrenAutoWidthBehavior, Popup):
     open_called: bool = False
 
     def close(self, *args, **kwargs):
-        """ overwritten for to check if called correctly """
+        """ overwritten to check if called correctly """
         self.close_called = True
         super().close(*args, **kwargs)
 
     def open(self, *args, **kwargs):
-        """ overwritten for to check if called correctly """
+        """ overwritten to check if called correctly """
         self.open_called = True
         super().open(*args, **kwargs)
 
@@ -201,9 +201,7 @@ class TestContainer:
         out, err = capsys.readouterr()
         assert not out
 
-        con.open(wid, open_width_animation=False)
-        # out, err = capsys.readouterr()
-        # assert "_open_width_progress" in out
+        assert con.open(wid, open_width_animation=False) is None
 
     def test_reset_detected_complete_width(self):
         con = ContWithoutOpen()
