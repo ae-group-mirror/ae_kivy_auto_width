@@ -56,7 +56,7 @@ except ImportError:                                                             
     MAX_FONT_SIZE = 99
 
 
-__version__ = '0.2.17'
+__version__ = '0.2.18'
 
 
 class AutoFontSizeBehavior:
@@ -345,9 +345,8 @@ class SimpleAutoTickerBehavior:
     text. the speed of the offset animation can be set via the property :attr:`auto_ticker_offset_anim_speed`.
 
     .. note::
-        while the ticker animations are running the `text` property of the widget is only containing the
-        visible part of the full initial text string. use the private attribute :attr:`_ori_text` for
-        to determine the full text string.
+        while the ticker animations are running the `text` property of the widget is only containing the visible part of
+        the full initial text string. use the private attribute :attr:`_ori_text` to determine the full text string.
 
     """
     # abstracts
