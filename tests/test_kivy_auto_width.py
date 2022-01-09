@@ -4,7 +4,7 @@ help/hints on how to make unit tests
 for kivy widgets working on gitlab-CI
 would be highly appreciated.
 """
-from tests.conftest import skip_gitlab_ci
+from conftest import skip_gitlab_ci
 
 from kivy.animation import Animation
 from kivy.uix.boxlayout import BoxLayout
