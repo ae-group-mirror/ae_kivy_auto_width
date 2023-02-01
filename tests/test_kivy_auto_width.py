@@ -161,7 +161,7 @@ class TestContainer:
         out, err = capsys.readouterr()
         assert not out
 
-        con.open(wid, open_width_animation=False)
+        con.open(wid, animation=False)
         # out, err = capsys.readouterr()
         # assert "_open_width_progress" in out
 
@@ -201,7 +201,7 @@ class TestContainer:
         out, err = capsys.readouterr()
         assert not out
 
-        assert con.open(wid, open_width_animation=False) is None
+        assert con.open(wid, animation=False) is None
 
     def test_reset_detected_complete_width(self):
         con = ContWithoutOpen()
@@ -212,7 +212,7 @@ class TestContainer:
     def test_win_width_range(self):
         con = ContWithOpen()
         wid = Widget()
-        con.open(wid, open_width_animation=False)
+        con.open(wid, animation=False)
 
         con.width = 0
         con._on_win_width()
