@@ -56,15 +56,15 @@ except ImportError:                                                             
     MAX_FONT_SIZE = 99
 
 
-__version__ = '0.3.21'
+__version__ = '0.3.22'
 
 
 class AutoFontSizeBehavior:
     """ mix-in to interpolate the optimal font size so that the texture is filling the full width of the widget.
 
     the desired spacing (left plus right) between the texture border and the widget borders can be set via the
-    :attr:`auto_font_text_spacing` property. additional padding can be added via the `padding_x` property of the
-    mixing-in widget.
+    :attr:`auto_font_text_spacing` property. additional horizontal padding can be added via the `padding[0]` value of
+    the mixing-in widget.
 
     to disable the animation set the length of the :data:`auto_font_anim_duration` to zero or very short value.
 
@@ -101,7 +101,7 @@ class AutoFontSizeBehavior:
     """
 
     auto_font_text_spacing: float = NumericProperty('18sp')
-    """ horizontal padding in pixels between widget and texture width (including the additional horizontal `padding_x`).
+    """ horizontal padding in pixels between widget and texture width; including the additional horizontal `padding[0]`.
 
     :attr:`auto_font_text_spacing` is a :class:`~kivy.properties.NumericProperty` and defaults to 18sp.
     """
