@@ -2,7 +2,7 @@
 automatic width mix-in classes for kivy widgets
 ===============================================
 
-this ae portion is providing classes to mix them into any kivy widget with a `texture` property (like e.g.
+this ae portion is providing classes to mix them into any kivy widget having a `texture` property (like e.g.
 :class:`~kivy.uix.label.Label` or :class:`~kivy.uix.button.Button`), to automatically size and resize widgets and/or to
 display a long text as scrolling ticker within a tall widget.
 
@@ -19,8 +19,8 @@ more details see in the documentation of the :class:`AutoFontSizeBehavior` class
 automatic container width with opening animation
 ------------------------------------------------
 
-the class :class:`ContainerChildrenAutoWidthBehavior` determines the optimal width of a container widget, so that the
-text of any children widget is fully visible/displayed.
+the mix-in-class :class:`ContainerChildrenAutoWidthBehavior` determines the optimal width of a container widget,
+so that the text of any children widget is fully visible/displayed.
 
 the optimal container width is determined by increasing width of the container in iterations, which are implemented
 through a kivy :class:`~kivy.animation.Animation`. as soon as the texts of all children are fully displayed (or the
@@ -52,11 +52,11 @@ from kivy.uix.widget import Widget                                              
 try:        # optional requirement
     from ae.gui_app import MAX_FONT_SIZE, MIN_FONT_SIZE                                     # type: ignore
 except ImportError:                                                                         # pragma: no cover
-    MIN_FONT_SIZE = 15
-    MAX_FONT_SIZE = 99
+    MIN_FONT_SIZE = 15.0
+    MAX_FONT_SIZE = 99.0
 
 
-__version__ = '0.3.22'
+__version__ = '0.3.23'
 
 
 class AutoFontSizeBehavior:
