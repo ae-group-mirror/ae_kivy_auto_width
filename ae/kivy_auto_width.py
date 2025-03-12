@@ -56,7 +56,7 @@ except ImportError:                                                             
     MAX_FONT_SIZE = 99.0
 
 
-__version__ = '0.3.23'
+__version__ = '0.3.24'
 
 
 class AutoFontSizeBehavior:
@@ -351,6 +351,7 @@ class SimpleAutoTickerBehavior:
     # abstracts
     bind: Callable
     get_root_window: Callable
+    halign: str
     text: str
     texture_size: tuple
     texture_update: Callable
@@ -364,10 +365,17 @@ class SimpleAutoTickerBehavior:
     :attr:`auto_ticker_length_anim_duration` is a :class:`~kivy.properties.NumericProperty` and defaults to 0.9 seconds.
     """
 
+    _min_text_len: int = 15                     #: minimal length of shortened text
+    auto_ticker_minimum_text_length: int = NumericProperty(_min_text_len)
+    """ minimum shortening text length in characters.
+
+    :attr:`auto_ticker_minimum_text_length` is a :class:`~kivy.properties.NumericProperty` and defaults to 15 chars.
+    """
+
     auto_ticker_offset_anim_speed: float = NumericProperty(9.6)
     """ speed of the ticker text offset animation in characters per second.
 
-    :attr:`auto_ticker_length_anim_duration` is a :class:`~kivy.properties.NumericProperty` and defaults to 9.6.
+    :attr:`auto_ticker_offset_anim_speed` is a :class:`~kivy.properties.NumericProperty` and defaults to 9.6 chars/s.
     """
 
     auto_ticker_text_spacing: float = NumericProperty('18sp')
@@ -379,7 +387,6 @@ class SimpleAutoTickerBehavior:
     # internal attributes
     _bound_properties: Dict[str, Callable]      #: properties of the mixing in widget to bind
     _length_anim: Optional[Animation] = None    #: shorten length animation
-    _min_text_len: int = 6                      #: minimal length of shortened text
     _offset_anim: Optional[Animation] = None    #: ticker text offset animation
     _ori_text: str = ""                         #: original/full text string
     _ticker_text_offset: int = 0                #: current animated offset in the ticker text
@@ -403,7 +410,7 @@ class SimpleAutoTickerBehavior:
         self._stop_offset_anim()
         self._stop_length_anim()
 
-        self._length_anim = Animation(_ticker_text_length=self._min_text_len,
+        self._length_anim = Animation(_ticker_text_length=self.auto_ticker_minimum_text_length,
                                       d=self.auto_ticker_length_anim_duration, t='out_quad')
         self._length_anim.bind(on_progress=self._ticker_length_progress)
         self._length_anim.start(self)
@@ -430,42 +437,52 @@ class SimpleAutoTickerBehavior:
             self._ticker_text_offset = 0
 
     def _text_changed(self, *_args):
-        """ called on change of label text. assert _args[1] == self.text """
+        """ called on change of label text. """
+        # assert _args[1] == self.text
         if not self._ticker_text_updating:
             self._ori_text = self.text
             self._start_length_anim()
 
     def _ticker_length_progress(self, _anim: Animation, _self: Widget, progress: float):
-        if self.texture_size[0] < self.width - self.auto_ticker_text_spacing:
-            self._ticker_text_length = len(self.text)
+        text_len = len(self.text)
+        min_len = self.auto_ticker_minimum_text_length
+        if text_len <= min_len or self.texture_size[0] < self.width - self.auto_ticker_text_spacing:
+            self._ticker_text_length = max(text_len, min_len)
             self._ticker_text_offset = round(self._ticker_max_offset() / 2)
             self._stop_length_anim(reset=False)
             self._start_offset_anim()
         else:
-            cut_off = int(progress * len(self._ori_text) / 2) + 3
-            self._ticker_text_update(self._ori_text[cut_off:-cut_off])
+            cut_off = int(progress * max(0.5, len(self._ori_text) - min_len) + 0.5)
+            if self.halign == 'center':
+                cut_off //= 2
+                cut_txt = self._ori_text[cut_off:-cut_off - 1]
+            else:
+                cut_txt = self._ori_text[:-cut_off]
+            self._ticker_text_update(cut_txt)
 
     def _ticker_max_offset(self) -> int:
         return round(len(self._ori_text) - self._ticker_text_length)
 
     def _ticker_offset_progress(self, _anim: Animation, _self: Widget, progress: float):
-        beg = self._ticker_text_offset
+        beg = round(self._ticker_text_offset)
         end = beg + self._ticker_text_length
-        self._ticker_text_update(self._ori_text[int(beg):int(end)])
-        if progress >= 1.0 and self._offset_anim:  # added `and self._offset_anim` for mypy
+        self._ticker_text_update(self._ori_text[beg:end])
+        if progress >= 1.0 and self._offset_anim:       # added `and self._offset_anim` for mypy
             self._stop_offset_anim(reset=False)
             if self.get_root_window():
-                Clock.schedule_once(                # pragma: no cover
+                Clock.schedule_once(                    # pragma: no cover
                     lambda _dt: self._start_offset_anim(offset_on_complete=0 if beg else self._ticker_max_offset()), 3)
             else:
                 self._unbind_properties()
 
     def _ticker_text_update(self, text: str):
         if text != self.text:
-            self._ticker_text_updating = True
-            self.text = text
-            self.texture_update()
-            self._ticker_text_updating = False
+            try:
+                self._ticker_text_updating = True
+                self.text = text
+                self.texture_update()
+            finally:
+                self._ticker_text_updating = False
 
     def _unbind_properties(self):
         if self._bound_properties:

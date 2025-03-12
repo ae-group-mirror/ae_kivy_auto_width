@@ -1,14 +1,11 @@
 """ test ae.kivy_auto_width portion.
 
-help/hints on how to make unit tests
-for kivy widgets working on gitlab-CI
-would be highly appreciated.
+help/hints on how to make unit tests for kivy widgets running on gitlab-CI would be highly appreciated.
 """
 from conftest import skip_gitlab_ci
 
 from kivy.animation import Animation
 from kivy.uix.boxlayout import BoxLayout
-# from kivy.uix.dropdown import DropDown
 from kivy.uix.label import Label
 from kivy.uix.popup import Popup
 from kivy.uix.widget import Widget
@@ -189,10 +186,13 @@ class TestContainer:
         con.width *= 3
         con._width_anim = Animation()
         con._open_width_progress(Animation(), Widget(), 0.6)
+        for _ in range(3):
+            con.container.add_widget(Widget())
 
         print(con.width)
         for chi in con.container.children:
             print(chi.width, chi)
+            assert chi.width > 0    # == 100
         con._open_width_progress(Animation(), Widget(), 0.6)
 
     def test_open_without_anim(self, capsys):
@@ -219,19 +219,19 @@ class TestContainer:
         assert con.width >= con.auto_width_minimum
 
 
-class TickerLabel(SimpleAutoTickerBehavior, Label):
+class TickerTestLabel(SimpleAutoTickerBehavior, Label):
     """ test ticker label """
 
 
 @skip_gitlab_ci
 class TestSimpleAutoTickerBehavior:
     def test_init(self):
-        lbl = TickerLabel()
+        lbl = TickerTestLabel()
         assert isinstance(lbl, Label)
         assert isinstance(lbl, SimpleAutoTickerBehavior)
 
     def test__start_length_anim(self):
-        lbl = TickerLabel()
+        lbl = TickerTestLabel()
         lbl._ori_text = "txt"
         lbl._start_length_anim()
         assert lbl.text == "txt"
@@ -239,24 +239,24 @@ class TestSimpleAutoTickerBehavior:
         assert lbl._length_anim
 
     def test__start_offset_anim(self):
-        lbl = TickerLabel()
+        lbl = TickerTestLabel()
         lbl._start_offset_anim()
         assert lbl._offset_anim
 
     def test__stop_length_anim(self):
-        lbl = TickerLabel()
+        lbl = TickerTestLabel()
         lbl._start_length_anim()
         lbl._stop_length_anim()
         assert not lbl._length_anim
 
     def test__stop_offset_anim(self):
-        lbl = TickerLabel()
+        lbl = TickerTestLabel()
         lbl._start_offset_anim()
         lbl._stop_offset_anim()
         assert not lbl._offset_anim
 
     def test__ticker_length_progress(self):
-        lbl = TickerLabel()
+        lbl = TickerTestLabel()
         lbl.text = "369"
         lbl._ticker_length_progress(Animation(), Widget(), 1.0)
         assert lbl.text == "369"
@@ -265,7 +265,7 @@ class TestSimpleAutoTickerBehavior:
         lbl._ticker_texture_width = 333
         lbl._start_length_anim()
         lbl._ticker_length_progress(Animation(), Widget(), 1.0)
-        assert lbl._ticker_text_length == 3
+        assert lbl._ticker_text_length == SimpleAutoTickerBehavior._min_text_len
 
         long_txt = "ver ver very very ver rry yyy loo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ong text"
         lbl.text = long_txt
@@ -273,11 +273,32 @@ class TestSimpleAutoTickerBehavior:
         lbl._ticker_texture_width = 333
         lbl._start_length_anim()
         lbl._ticker_length_progress(Animation(), Widget(), 1.0)
-        assert lbl._ticker_text_length > 3
+        assert lbl._ticker_text_length > SimpleAutoTickerBehavior._min_text_len
+        assert len(lbl.text) < len(long_txt)
+
+    def test__ticker_length_progress_halign_center(self):
+        lbl = TickerTestLabel(halign='center')
+        lbl.text = "369"
+        lbl._ticker_length_progress(Animation(), Widget(), 1.0)
+        assert lbl.text == "369"
+
+        lbl.text = "txt"
+        lbl._ticker_texture_width = 333
+        lbl._start_length_anim()
+        lbl._ticker_length_progress(Animation(), Widget(), 1.0)
+        assert lbl._ticker_text_length == SimpleAutoTickerBehavior._min_text_len
+
+        long_txt = "ver ver very very ver rry yyy loo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ooo ong text"
+        lbl.text = long_txt
+        lbl.texture_update()
+        lbl._ticker_texture_width = 333
+        lbl._start_length_anim()
+        lbl._ticker_length_progress(Animation(), Widget(), 1.0)
+        assert lbl._ticker_text_length > SimpleAutoTickerBehavior._min_text_len
         assert len(lbl.text) < len(long_txt)
 
     def test__ticker_offset_progress(self):
-        lbl = TickerLabel()
+        lbl = TickerTestLabel()
         lbl.text = "txt"
         lbl._start_offset_anim()
         lbl._ticker_offset_progress(Animation(), Widget(), 1.0)
