@@ -13,7 +13,7 @@ automatic font size iteration with animation
 mix-in the :class:`AutoFontSizeBehavior` into any kivy widget with a `texture` property, to automatically grow or shrink
 the font size to fully fill the width/height of the widget with the size of their texture.
 
-more details see in the documentation of the :class:`AutoFontSizeBehavior` class.
+for more details see in the documentation of the :class:`AutoFontSizeBehavior` class.
 
 
 automatic container width with opening animation
@@ -24,15 +24,15 @@ so that the text of any children widget is fully visible/displayed.
 
 the optimal container width is determined by increasing width of the container in iterations, which are implemented
 through a kivy :class:`~kivy.animation.Animation`. as soon as the texts of all children are fully displayed (or the
-maximum width is reached) the animation stops.
+maximum width is reached), the animation stops.
 
-more details see in the documentation of the :class:`ContainerChildrenAutoWidthBehavior` class.
+for more details see in the documentation of the :class:`ContainerChildrenAutoWidthBehavior` class.
 
 
 automatic ticker animation
 --------------------------
 
-mix-in the :class:`SimpleAutoTickerBehavior` class to automatic slide the texture of a widget if it is too big to be
+mix-in the :class:`SimpleAutoTickerBehavior` class to automatically slide the texture of a widget if it is too big to be
 completely/fully displayed, like in a news-ping-pong-ticker.
 
 for more details check the documentation of the :class:`SimpleAutoTickerBehavior` class.
@@ -50,13 +50,13 @@ from kivy.uix.label import Label                                                
 from kivy.uix.widget import Widget                                                          # type: ignore
 
 try:        # optional requirement
-    from ae.gui_app import MAX_FONT_SIZE, MIN_FONT_SIZE                                     # type: ignore
+    from ae.gui.utils import MAX_FONT_SIZE, MIN_FONT_SIZE                                   # type: ignore
 except ImportError:                                                                         # pragma: no cover
     MIN_FONT_SIZE = 15.0
     MAX_FONT_SIZE = 99.0
 
 
-__version__ = '0.3.24'
+__version__ = '0.3.25'
 
 
 class AutoFontSizeBehavior:
@@ -66,7 +66,7 @@ class AutoFontSizeBehavior:
     :attr:`auto_font_text_spacing` property. additional horizontal padding can be added via the `padding[0]` value of
     the mixing-in widget.
 
-    to disable the animation set the length of the :data:`auto_font_anim_duration` to zero or very short value.
+    to disable the animation, set the length of the :data:`auto_font_anim_duration` to zero or very short value.
 
     the minimum and maximum of the texture font size can be restricted by setting the attributes
     :attr:`auto_font_min_size` and :attr:`auto_font_max_size`.
@@ -90,14 +90,14 @@ class AutoFontSizeBehavior:
     """ maximum font size.
 
     :attr:`auto_font_max_size` is a :class:`~kivy.properties.NumericProperty` and defaults to
-    min(:data:`~ae.gui_app.MAX_FONT_SIZE`, :attr:`~ae.kivy.apps.FrameworkApp.max_font_size`).
+    min(:data:`~ae.gui.utils.MAX_FONT_SIZE`, :attr:`~ae.kivy.apps.FrameworkApp.max_font_size`).
     """
 
     auto_font_min_size: float = NumericProperty()
     """ minimum font size.
 
     :attr:`auto_font_min_size` is a :class:`~kivy.properties.NumericProperty` and defaults to
-    max(:data:`~ae.gui_app.MIN_FONT_SIZE`, :attr:`~ae.kivy.apps.FrameworkApp.min_font_size`).
+    max(:data:`~ae.gui.utils.MIN_FONT_SIZE`, :attr:`~ae.kivy.apps.FrameworkApp.min_font_size`).
     """
 
     auto_font_text_spacing: float = NumericProperty('18sp')
@@ -123,7 +123,7 @@ class AutoFontSizeBehavior:
         self.bind(height=self._start_font_anim)
 
     def _font_size_adjustable(self):
-        """ check if font size need/has to be adjustable. """
+        """ check if font size needs/has to be adjustable. """
         if self.texture_size[0] + self.auto_font_text_spacing < self.width \
                 and self.texture_size[1] + self.auto_font_text_spacing / 1.8 < self.height \
                 and self.font_size < min(self.auto_font_max_size, self.height):
@@ -180,13 +180,13 @@ class ContainerChildrenAutoWidthBehavior:
 
     .. note:: a `container` attribute will be automatically created for container classes without it.
 
-    the animation starts when the :meth:`~ContainerChildrenAutoWidthBehavior.open` method get called. this call will be
+    the animation starts when the :meth:`~ContainerChildrenAutoWidthBehavior.open` method gets called. this call will be
     forwarded via `super()` to the container if it has an `open` method.
 
-    at animation start the width of this container will be set to value of the :attr:`auto_width_start` attribute. then
-    the container width increases via the running animation until, either:
+    at animation start, the width of this container will be set to the value of the :attr:`auto_width_start` attribute.
+    then the container width increases via the running animation until, either:
 
-    * the container width is greater than the value of the :attr:`auto_width_minimum` attribute
+    * the container width is greater than the value of the :attr:`auto_width_minimum` attribute,
       and the textures of all children are fully visible or
 
     * the container width reaches the app window width minus the window padding specified in the
@@ -199,6 +199,7 @@ class ContainerChildrenAutoWidthBehavior:
             fired when the container width animation is finished or stopped because all children are fully visible.
 
     """
+    children: list[Widget]      #: list of children widgets of this widget (if it is a BoxLayout).
     container: Widget           #: widget to add the dynamic children to (provided by the widget to be mixed into)
     dismiss: Callable           #: optional method provided by the widget to be mixed into
     dispatch: Callable          #: event dispatch method, provided by the widget to be mixed into
@@ -243,7 +244,7 @@ class ContainerChildrenAutoWidthBehavior:
     __events__ = ('on_complete_opened', )
 
     def close(self, *_args, **_kwargs):
-        """ close/dismiss container/layout (ae.gui_app popup handling compatibility for all GUI frameworks).
+        """ close/dismiss container/layout (ae.gui popup handling compatibility for all GUI frameworks).
 
         :param _args:           unused argument (to have compatible signature for DropDown/Popup/ModalView widgets).
         :param _kwargs:         unused argument (to have compatible signature for DropDown/Popup/ModalView widgets).
@@ -290,13 +291,13 @@ class ContainerChildrenAutoWidthBehavior:
             self._win_width_bind()
 
     def reset_width_detection(self):
-        """ call to reset the last detected minimum container width (e.g. if the children text got changed). """
+        """ call to reset the last detected minimum container width (e.g., if the children text got changed). """
         self._complete_width = 0.0
 
     # internal methods
 
     def _detect_complete_width(self) -> float:
-        """ check clients textures until widest child texture got detected.
+        """ check clients' textures until the widest child texture got detected.
 
         :return:                0.0 until complete width got detected, then the last detected minimum container width.
         """
@@ -332,9 +333,9 @@ Factory.register('ContainerChildrenAutoWidthBehavior', cls=ContainerChildrenAuto
 class SimpleAutoTickerBehavior:
     """ mix-in class to slide texture in a ping-pong-like-ticker animation, if too long to be displayed completely.
 
-    if the `text` or `size` of the widget where this class get mixed in changes then this instance is first determining
-    the number of characters that can be displayed completely in this widget. this is done with a kivy animation. the
-    duration of this animation can be set via the property :attr:`auto_ticker_length_anim_duration`.
+    if the `text` or `size` of the widget where this class gets mixed in changes, then this instance is first
+    determining the number of characters that can be displayed completely in this widget. this is done with a kivy
+    animation. the duration of this animation can be set via the property :attr:`auto_ticker_length_anim_duration`.
 
     to adjust the padding space between the widget border and their texture width, the property
     :attr:`auto_ticker_text_spacing` can be set accordingly.
@@ -344,8 +345,8 @@ class SimpleAutoTickerBehavior:
     text. the speed of the offset animation can be set via the property :attr:`auto_ticker_offset_anim_speed`.
 
     .. note::
-        while the ticker animations are running the `text` property of the widget is only containing the visible part of
-        the full initial text string. use the private attribute :attr:`_ori_text` to determine the full text string.
+        while the ticker animations are running, the `text` property of the widget is only containing the visible part
+        of the full initial text string. use the private attribute :attr:`_ori_text` to determine the full-text string.
 
     """
     # abstracts
@@ -390,7 +391,7 @@ class SimpleAutoTickerBehavior:
     _offset_anim: Optional[Animation] = None    #: ticker text offset animation
     _ori_text: str = ""                         #: original/full text string
     _ticker_text_offset: int = 0                #: current animated offset in the ticker text
-    _ticker_text_length: int = _min_text_len    #: number of characters that are completely visible in widget
+    _ticker_text_length: int = _min_text_len    #: number of characters that are completely visible in the widget
     _ticker_text_updating: bool = False         #: flag to block restart of ticker on internal update of `text` property
 
     def __init__(self, **kwargs):
@@ -398,11 +399,9 @@ class SimpleAutoTickerBehavior:
         self._bind_properties()
 
     def _bind_properties(self):
-        self._bound_properties = dict(
-            height=self._start_length_anim,
-            text=self._text_changed,
-            width=self._start_length_anim,
-        )
+        self._bound_properties = {'height': self._start_length_anim,
+                                  'text': self._text_changed,
+                                  'width': self._start_length_anim}
         self.bind(**self._bound_properties)
 
     def _start_length_anim(self, *_args):
@@ -437,7 +436,7 @@ class SimpleAutoTickerBehavior:
             self._ticker_text_offset = 0
 
     def _text_changed(self, *_args):
-        """ called on change of label text. """
+        """ called on change of the label text. """
         # assert _args[1] == self.text
         if not self._ticker_text_updating:
             self._ori_text = self.text
