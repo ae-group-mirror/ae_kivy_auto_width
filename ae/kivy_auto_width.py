@@ -37,7 +37,7 @@ completely/fully displayed, like in a news-ping-pong-ticker.
 
 for more details check the documentation of the :class:`SimpleAutoTickerBehavior` class.
 """
-from typing import Callable, Dict, Optional
+from typing import Callable, Optional
 
 from kivy.animation import Animation                                                        # type: ignore
 from kivy.app import App                                                                    # type: ignore
@@ -56,7 +56,7 @@ except ImportError:                                                             
     MAX_FONT_SIZE = 99.0
 
 
-__version__ = '0.3.25'
+__version__ = '0.3.26'
 
 
 class AutoFontSizeBehavior:
@@ -386,7 +386,7 @@ class SimpleAutoTickerBehavior:
     """
 
     # internal attributes
-    _bound_properties: Dict[str, Callable]      #: properties of the mixing in widget to bind
+    _bound_properties: dict[str, Callable]      #: properties of the mixing in widget to bind
     _length_anim: Optional[Animation] = None    #: shorten length animation
     _offset_anim: Optional[Animation] = None    #: ticker text offset animation
     _ori_text: str = ""                         #: original/full text string
