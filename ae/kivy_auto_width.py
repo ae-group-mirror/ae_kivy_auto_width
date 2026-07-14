@@ -37,7 +37,7 @@ completely/fully displayed, like in a news-ping-pong-ticker.
 
 for more details check the documentation of the :class:`SimpleAutoTickerBehavior` class.
 """
-from typing import Callable, Optional
+from collections.abc import Callable
 
 from kivy.animation import Animation                                                        # type: ignore
 from kivy.app import App                                                                    # type: ignore
@@ -56,9 +56,10 @@ except ImportError:                                                             
     MAX_FONT_SIZE = 99.0
 
 
-__version__ = '0.3.26'
+__version__ = '0.3.27'
 
 
+# pylint: disable=too-few-public-methods
 class AutoFontSizeBehavior:
     """ mix-in to interpolate the optimal font size so that the texture is filling the full width of the widget.
 
@@ -107,7 +108,7 @@ class AutoFontSizeBehavior:
     """
 
     # internal attributes
-    _font_size_anim: Optional[Animation] = None
+    _font_size_anim: Animation | None = None
     _font_anim_mode: int = 0
     _last_font_size: float = 0.0
 
@@ -148,9 +149,9 @@ class AutoFontSizeBehavior:
             return                  # font size not adjustable
 
         reach_size = min(self.auto_font_max_size, self.height) if self._font_anim_mode == 1 else self.auto_font_min_size
-        self._font_size_anim = Animation(font_size=reach_size, t='out_quad', d=self.auto_font_anim_duration)
-        self._font_size_anim.bind(on_progress=self._font_size_progress)
-        self._font_size_anim.start(self)
+        self._font_size_anim = anim = Animation(font_size=reach_size, t='out_quad', d=self.auto_font_anim_duration)
+        anim.bind(on_progress=self._font_size_progress)
+        anim.start(self)
 
     def _stop_font_anim(self):
         if self._font_size_anim:
@@ -272,6 +273,7 @@ class ContainerChildrenAutoWidthBehavior:
                                 * 'animation': `False` will disable the `width` and open()-animations (default=True).
         """
         if not hasattr(super(), 'container'):
+            # noinspection PyTypeChecker
             self.container = getattr(self, '_container', self)  # Popup has _container attribute, BoxLayout=self
 
         if callable(getattr(super(), 'open', None)):    # call open method if exists in inheriting container/layout
@@ -330,6 +332,7 @@ class ContainerChildrenAutoWidthBehavior:
 Factory.register('ContainerChildrenAutoWidthBehavior', cls=ContainerChildrenAutoWidthBehavior)
 
 
+# pylint: disable=too-many-instance-attributes,too-few-public-methods
 class SimpleAutoTickerBehavior:
     """ mix-in class to slide texture in a ping-pong-like-ticker animation, if too long to be displayed completely.
 
@@ -387,8 +390,8 @@ class SimpleAutoTickerBehavior:
 
     # internal attributes
     _bound_properties: dict[str, Callable]      #: properties of the mixing in widget to bind
-    _length_anim: Optional[Animation] = None    #: shorten length animation
-    _offset_anim: Optional[Animation] = None    #: ticker text offset animation
+    _length_anim: Animation | None = None       #: shorten length animation
+    _offset_anim: Animation | None = None       #: ticker text offset animation
     _ori_text: str = ""                         #: original/full text string
     _ticker_text_offset: int = 0                #: current animated offset in the ticker text
     _ticker_text_length: int = _min_text_len    #: number of characters that are completely visible in the widget
@@ -409,17 +412,17 @@ class SimpleAutoTickerBehavior:
         self._stop_offset_anim()
         self._stop_length_anim()
 
-        self._length_anim = Animation(_ticker_text_length=self.auto_ticker_minimum_text_length,
-                                      d=self.auto_ticker_length_anim_duration, t='out_quad')
-        self._length_anim.bind(on_progress=self._ticker_length_progress)
-        self._length_anim.start(self)
+        self._length_anim = anim = Animation(_ticker_text_length=self.auto_ticker_minimum_text_length,
+                                             d=self.auto_ticker_length_anim_duration, t='out_quad')
+        anim.bind(on_progress=self._ticker_length_progress)
+        anim.start(self)
 
     def _start_offset_anim(self, offset_on_complete: int = 0):
-        self._offset_anim = Animation(
+        self._offset_anim = anim = Animation(
             _ticker_text_offset=offset_on_complete,
             d=(len(self._ori_text) - self._ticker_text_length) / self.auto_ticker_offset_anim_speed)
-        self._offset_anim.bind(on_progress=self._ticker_offset_progress)
-        self._offset_anim.start(self)
+        anim.bind(on_progress=self._ticker_offset_progress)
+        anim.start(self)
 
     def _stop_length_anim(self, reset=True):
         if self._length_anim:
